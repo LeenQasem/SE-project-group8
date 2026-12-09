@@ -1,0 +1,33 @@
+@startuml
+title Increment 2 - Edit and Cancel Event (FR-06) - High-Level Sequence
+autonumber
+actor "Event Organizer" as Organizer
+participant "Event & Volunteer Management System" as System
+
+Organizer -> System : Select event and request edit or cancellation
+activate System
+alt Actor is authenticated and an Event Organizer
+    System -> System : Retrieve event and verify ownership
+    alt Event exists and belongs to organizer
+        alt Organizer chooses Edit
+            System --> Organizer : Current event information
+            Organizer -> System : Submit updated information
+            alt Updated information is valid
+                System -> System : Save event changes
+                System --> Organizer : Event updated
+            else Updated information is invalid
+                System --> Organizer : Validation errors; event unchanged
+            end
+        else Organizer chooses Cancel
+            Organizer -> System : Confirm cancellation
+            System -> System : Set status to Cancelled and save
+            System --> Organizer : Event cancelled
+        end
+    else Event does not exist or is not owned by organizer
+        System --> Organizer : Event unavailable or access denied
+    end
+else Actor is unauthenticated or role is not permitted
+    System --> Organizer : Access denied
+end
+deactivate System
+@enduml

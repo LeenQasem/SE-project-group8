@@ -1,0 +1,22 @@
+@startuml
+title Increment 2 - Create Event (FR-05) - High-Level Sequence
+autonumber
+actor "Event Organizer" as Organizer
+participant "Event & Volunteer Management System" as System
+
+Organizer -> System : Request event creation
+activate System
+alt Actor is authenticated and an Event Organizer
+    System --> Organizer : Request event information
+    Organizer -> System : Submit title, description, date, location, capacity
+    alt Information is valid and capacity is a positive whole number
+        System -> System : Create and save event
+        System --> Organizer : Event created
+    else Information is invalid
+        System --> Organizer : Validation errors
+    end
+else Actor is unauthenticated or role is not permitted
+    System --> Organizer : Access denied
+end
+deactivate System
+@enduml
