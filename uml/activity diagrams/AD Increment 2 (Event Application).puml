@@ -1,0 +1,46 @@
+@startuml activity_increment_2_apply_for_event
+title Activity Diagram — Increment 2: Apply for Events (UC04 / FR-10)
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF5FB
+  BorderColor #36536F
+  DiamondBackgroundColor #FFF3D6
+  DiamondBorderColor #A87516
+}
+
+|Volunteer|
+start
+:Select an event and submit application;
+|System|
+:Check authentication and Volunteer role;
+if (Authenticated Volunteer?) then (Yes)
+  :Retrieve selected event;
+  if (Event exists?) then (Yes)
+    if (Event not cancelled?) then (Yes)
+      if (Capacity available?) then (Yes)
+        :Check for existing application;
+        if (No existing application?) then (Yes)
+          :Create application with Pending status;
+          :Save application;
+          if (Save successful?) then (Yes)
+            :Confirm submission and Pending status;
+          else (No)
+            :Display application save error;
+          endif
+        else (No - duplicate)
+          :Display duplicate application error;
+        endif
+      else (No - full)
+        :Display event full error;
+      endif
+    else (No - cancelled)
+      :Display event cancelled error;
+    endif
+  else (No)
+    :Display event not found error;
+  endif
+else (Not authorized)
+  :Display authorization error;
+endif
+stop
+@enduml

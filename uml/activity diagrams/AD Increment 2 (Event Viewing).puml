@@ -1,0 +1,27 @@
+@startuml activity_increment_2_view_event_details
+title Activity Diagram — Increment 2: View Event Details (UC04 / FR-09)
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF5FB
+  BorderColor #36536F
+  DiamondBackgroundColor #FFF3D6
+  DiamondBorderColor #A87516
+}
+
+|Volunteer|
+start
+:Select an event and request details;
+|System|
+:Receive event identifier;
+:Check whether the event exists;
+if (Valid event exists?) then (Yes)
+  :Retrieve event information;
+  :Display title, description, date,
+  location, required capacity,
+  and event status;
+else (No)
+  :Display invalid or unknown
+  event identifier error;
+endif
+stop
+@enduml
