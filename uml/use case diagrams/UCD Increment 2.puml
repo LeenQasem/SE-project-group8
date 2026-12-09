@@ -1,0 +1,30 @@
+@startuml use_case
+ title Event & Volunteer Management System — Increment 2 Use Cases
+ left to right direction
+ skinparam shadowing false
+ skinparam packageStyle rectangle
+ skinparam usecase {
+   BackgroundColor #E8F3FF
+   BorderColor #285B86
+ }
+ actor "Event Organizer" as Organizer
+ actor Volunteer
+ rectangle "Volunteer Management System" {
+   package "UC03 — Event Management" {
+     usecase "Create Events\n(FR-05)" as UC03Create
+     usecase "Edit and Cancel Events\n(FR-06)" as UC03Manage
+   }
+   package "UC04 — Event Exploration" {
+     usecase "Browse Events\n(FR-07)" as UC04Browse
+     usecase "Search Events\n(FR-08)" as UC04Search
+     usecase "View Event Details\n(FR-09)" as UC04Details
+     usecase "Apply for Events\n(FR-10)" as UC04Apply
+   }
+ }
+ Organizer -- UC03Create
+ Organizer -- UC03Manage
+ Volunteer -- UC04Browse
+ Volunteer -- UC04Search
+ Volunteer -- UC04Details
+ Volunteer -- UC04Apply
+@enduml
