@@ -1,0 +1,71 @@
+@startuml
+title Increment 2 - Edit and Cancel Event (FR-06) - Low-Level Sequence
+autonumber
+actor "Event Organizer" as Organizer
+participant ":EventController" as Controller
+participant ":User" as User
+participant ":Event" as Event
+database "MySQL persistence" as DB
+
+Organizer -> Controller : editEvent(actor, eventId, updatedDetails) / cancelEvent(actor, eventId)
+activate Controller
+Controller -> Controller : Validate authenticated actor
+alt Actor is authenticated
+    Controller -> User : hasRole(EVENT_ORGANIZER)
+    activate User
+    User --> Controller : true / false
+    deactivate User
+    alt Actor has EVENT_ORGANIZER role
+        Controller -> DB : SELECT event WHERE eventId
+        activate DB
+        DB --> Controller : Event / not found
+        deactivate DB
+        alt Event exists
+            Controller -> Event : Check organizer ownership (actor.id)
+            activate Event
+            Event --> Controller : owned / not owned
+            deactivate Event
+            alt Actor owns event
+                alt Edit path
+                    Controller --> Organizer : Current event details
+                    Organizer -> Controller : editEvent(actor, eventId, updatedDetails)
+                    Controller -> Controller : Validate required fields and capacity > 0 integer
+                    alt Updated details are valid
+                        Controller -> Event : updateDetails(title, description, date, location, capacity)
+                        activate Event
+                        Event --> Controller : Updated Event
+                        deactivate Event
+                        Controller -> DB : UPDATE event details
+                        activate DB
+                        DB --> Controller : Update saved
+                        deactivate DB
+                        Controller --> Organizer : Event updated
+                    else Validation fails
+                        Controller --> Organizer : Validation errors; changes not saved
+                    end
+                else Cancel path
+                    Organizer -> Controller : cancelEvent(actor, eventId)
+                    Controller -> Event : cancel()
+                    activate Event
+                    Event --> Controller : Event (status = Cancelled)
+                    deactivate Event
+                    Controller -> DB : UPDATE event status = Cancelled
+                    activate DB
+                    DB --> Controller : Cancellation saved
+                    deactivate DB
+                    Controller --> Organizer : Event cancelled
+                end
+            else Actor does not own event
+                Controller --> Organizer : Access denied
+            end
+        else Event not found
+            Controller --> Organizer : Event not found
+        end
+    else Role is not EVENT_ORGANIZER
+        Controller --> Organizer : Access denied
+    end
+else Actor is unauthenticated
+    Controller --> Organizer : Authentication required
+end
+deactivate Controller
+@enduml

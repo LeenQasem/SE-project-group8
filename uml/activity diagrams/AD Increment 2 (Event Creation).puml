@@ -1,0 +1,40 @@
+@startuml activity_increment_2_create_event
+title Activity Diagram — Increment 2: Create Events (UC03 / FR-05)
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF5FB
+  BorderColor #36536F
+  DiamondBackgroundColor #FFF3D6
+  DiamondBorderColor #A87516
+}
+
+|Event Organizer|
+start
+:Choose to create an event;
+|System|
+:Check authenticated role;
+if (Event Organizer authorized?) then (Authorized)
+  :Request event information;
+  |Event Organizer|
+  :Enter title, description, date,
+  location, and required capacity;
+  |System|
+  :Validate event information;
+  while (Information invalid or capacity is not a positive whole number?) is (Yes)
+    :Display validation errors;
+    |Event Organizer|
+    :Correct and resubmit information;
+    |System|
+    :Validate event information;
+  endwhile (No)
+  :Save new event;
+  if (Save successful?) then (Yes)
+    :Confirm event creation;
+  else (No)
+    :Display event creation save error;
+  endif
+else (Not authorized)
+  :Display authorization error;
+endif
+stop
+@enduml

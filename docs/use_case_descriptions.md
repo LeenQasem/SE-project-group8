@@ -1,44 +1,30 @@
-﻿# Use Case Descriptions
+# Use Case Descriptions
 
 ## 1. Purpose
 
-These descriptions document the principal interactions shown in `uml/use_case_diagram.puml` and supported by the Functional Requirements in `docs/requirements.md`. The diagram's UC numbers are retained as use case IDs. Where the requirements do not specify behavior, the gap is identified instead of being filled by assumption.
+These descriptions document the system use cases against [the requirements](requirements.md), [the incremental development plan](incremental_development_plan.md), and the UML files under `uml/use case diagrams/`. Use Case IDs follow the plan's increment-level capabilities; individual action names map to their functional requirements. Where requirements do not specify behavior, the gap is identified rather than filled by assumption.
 
-## 2. Selected Important Use Cases
+## 2. Use Case Index
 
-| Use Case ID | Use Case Name |
-|---|---|
-| UC-01 | Create a User Account |
-| UC-02 | User Login and Logout |
-| UC-03 | User Roles Management |
-| UC-04 | Role-Based Access Control |
-| UC-05 | Create Events |
-| UC-06 | Edit and Cancel Events |
-| UC-07 | Browse Events |
-| UC-08 | Search Events |
-| UC-09 | View Event Details |
-| UC-10 | Apply for Events |
-| UC-11 | View Event Applications |
-| UC-12 | Approve or Reject Applications |
-| UC-13 | View Application Status |
-| UC-14 | Assign Tasks to Volunteers |
-| UC-15 | View Assigned Tasks |
-| UC-16 | Record Volunteer Attendance |
-| UC-17 | Calculate Volunteer Hours |
-| UC-18 | View Attendance Records and Total Hours |
-| UC-19 | View Event Participation Statistics |
-| UC-20 | Manage User Accounts |
-| UC-21 | View Overall Platform Statistics |
-| UC-22 | Perform Automated Daily Backup |
-| UC-23 | Recover Service and Restore Data |
+| Use Case ID | Capability | Included descriptions | Functional requirements |
+|---|---|---|---|
+| UC01 | User Account and Authentication | Create a User Account; User Login and Logout | FR-01, FR-02 |
+| UC02 | User Management and RBAC | User Roles Management; Role-Based Access Control; Manage User Accounts | FR-03, FR-04, FR-20 |
+| UC03 | Event Management | Create Events; Edit and Cancel Events | FR-05, FR-06 |
+| UC04 | Event Exploration | Browse Events; Search Events; View Event Details; Apply for Events | FR-07 to FR-10 |
+| UC05 | Applications | View Event Applications; Approve or Reject Applications; View Application Status | FR-11 to FR-13 |
+| UC06 | Tasks, Attendance, and Hours | Assign Tasks to Volunteers; View Assigned Tasks; Record Volunteer Attendance; Calculate Volunteer Hours; View Attendance Records and Total Hours | FR-14 to FR-18 |
+| UC07 | Statistics and Analytics | View Event Participation Statistics; View Overall Platform Statistics | FR-19, FR-21 |
+
+Automated backup and recovery are operational requirements described separately as OPS-01 and OPS-02; they are not functional use cases assigned by the incremental development plan.
 
 ## 3. Detailed Use Case Descriptions
 
-### UC-01 — Create a User Account
+### UC01 — Create a User Account
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-01 |
+| Use Case ID | UC01 |
 | Use Case Name | Create a User Account |
 | Primary Actor | User |
 | Secondary Actors | Email Service |
@@ -50,11 +36,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If the email is invalid or already registered, the system does not create the account. The exact response is unspecified. |
 | Related Functional Requirements | FR-01 |
 
-### UC-02 — User Login and Logout
+### UC01 — User Login and Logout
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-02 |
+| Use Case ID | UC01 |
 | Use Case Name | User Login and Logout |
 | Primary Actor | User |
 | Secondary Actors | None specified |
@@ -66,11 +52,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If credentials are invalid or the user is not registered, login is refused. The exact response is unspecified. |
 | Related Functional Requirements | FR-02 |
 
-### UC-03 — User Roles Management
+### UC02 — User Roles Management
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-03 |
+| Use Case ID | UC02 |
 | Use Case Name | User Roles Management |
 | Primary Actor | Administrator |
 | Secondary Actors | None specified |
@@ -82,15 +68,15 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If the role is not one of the three defined roles, the assignment cannot be completed. Exact response unspecified. |
 | Related Functional Requirements | FR-03 |
 
-### UC-04 — Role-Based Access Control
+### UC02 — Role-Based Access Control
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-04 |
+| Use Case ID | UC02 |
 | Use Case Name | Role-Based Access Control |
 | Primary Actor | User |
 | Secondary Actors | None specified |
-| Description | Checks whether an authenticated user's role permits access to a requested protected feature. The diagram states that this applies to every protected operation and shows representative include links. |
+| Description | Checks whether an authenticated user's role permits access to a requested protected feature, as required by FR-04. |
 | Preconditions | The user is authenticated, has an assigned role, and requests a protected feature. |
 | Postconditions | Access is granted or denied according to the user's role. |
 | Main Success Scenario | 1. **User:** Requests a protected feature. <br>2. **System:** Checks the user's role against permissions for the feature. <br>3. **System:** Grants access if the role is permitted. |
@@ -98,107 +84,234 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | Behavior when authentication or role information is unavailable is unspecified. |
 | Related Functional Requirements | FR-04 |
 
-### UC-05 — Create Events
+### UC02 — Manage User Accounts
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-05 |
+| Use Case ID | UC02 |
+| Use Case Name | Manage User Accounts |
+| Primary Actor | Administrator |
+| Secondary Actors | None specified |
+| Description | Allows an Administrator to update a selected user account or perform an account management action. |
+| Preconditions | The actor is authenticated and has the Administrator role. The selected account exists. |
+| Postconditions | The account is updated and confirmation is provided. |
+| Main Success Scenario | 1. **Administrator:** Selects a user by ID and supplies account information or a management action. <br>2. **System:** Verifies administrator authorization. <br>3. **System:** Updates the selected account. <br>4. **System:** Confirms the update. |
+| Alternative Flows | The requirements permit account information changes or a management action but do not define the specific actions. |
+| Exception Flows | **At step 2:** If the actor is not authorized, account management is denied. Exact response unspecified. |
+| Related Functional Requirements | FR-20; FR-04 applies as a protected operation. |
+
+### UC03 - Event Management
+
+#### Create Events
+
+| Field | Description |
+|---|---|
+| Use Case ID | UC03 |
 | Use Case Name | Create Events |
+| Brief Description / Goal | Allow an authorized Event Organizer to create an event record. |
 | Primary Actor | Event Organizer |
-| Secondary Actors | None specified |
-| Description | Allows an Event Organizer to create an event with its title, description, date, location, and required volunteer capacity. |
-| Preconditions | The actor is authenticated and has the Event Organizer role. |
-| Postconditions | An event record is saved and creation is confirmed. |
-| Main Success Scenario | 1. **Event Organizer:** Provides the event title, description, date, location, and required capacity. <br>2. **System:** Validates the information, including that capacity is a positive whole number. <br>3. **System:** Saves the new event. <br>4. **System:** Confirms creation. |
-| Alternative Flows | None specified. |
-| Exception Flows | **At step 2:** If information is invalid or capacity is not a positive whole number, the system does not create the event. Exact response unspecified. |
-| Related Functional Requirements | FR-05; FR-04 applies as a protected operation. |
+| Supporting Actors | None specified. |
+| Trigger | The Event Organizer chooses to create an event. |
+| Preconditions | The actor is authenticated, has the Event Organizer role, and is authorized to use event management. |
+| Postconditions | On success, the event information is saved and creation is confirmed. |
+| Business Rules / Constraints | The organizer supplies the event title, description, date, location, and required volunteer capacity. The system validates the supplied information. Capacity must be a positive whole number. |
+| Related Functional Requirement IDs | FR-05; FR-04 applies to this protected operation. |
+| Related Use Cases / Dependencies | Depends on Increment 1 authentication and RBAC. No other Increment 2 use case is required first. |
 
-### UC-06 — Edit and Cancel Events
+**Main Success Scenario**
+
+1. The Event Organizer chooses to create an event.
+2. The system requests the title, description, date, location, and required volunteer capacity.
+3. The Event Organizer supplies the requested information.
+4. The system validates the information, including that capacity is a positive whole number.
+5. The system saves the event.
+6. The system confirms event creation.
+
+**Alternative Flows**
+
+- At step 3, the organizer corrects the supplied information before submitting it; validation proceeds at step 4.
+
+**Exception Flows**
+
+- At step 4, required information is missing or invalid, or capacity is not a positive whole number. The system does not save the event. The exact error message is unspecified.
+- If the actor is unauthenticated or lacks the Event Organizer role, access is denied and no event is saved, in accordance with FR-04.
+- If saving fails, the system does not confirm successful creation. Recovery behavior is unspecified.
+
+#### Edit and Cancel Events
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-06 |
+| Use Case ID | UC03 |
 | Use Case Name | Edit and Cancel Events |
+| Brief Description / Goal | Allow an Event Organizer to update or cancel an event they own. |
 | Primary Actor | Event Organizer |
-| Secondary Actors | None specified |
-| Description | Allows an Event Organizer to edit or cancel an event they own. |
-| Preconditions | The actor is authenticated, has the Event Organizer role, and the selected event exists. |
-| Postconditions | On edit, event details are updated. On cancellation, the event is cancelled and cannot accept new applications. |
-| Main Success Scenario | 1. **Event Organizer:** Selects an event and requests an edit or cancellation. <br>2. **System:** Verifies that the event belongs to the organizer. <br>3. **System:** Applies the requested edit or cancellation. <br>4. **System:** Confirms the change. |
-| Alternative Flows | **At step 1:** The organizer edits event information or requests cancellation. |
-| Exception Flows | **At step 2:** If the event is not owned by the organizer, the requested change is not permitted. Exact response unspecified. |
-| Related Functional Requirements | FR-06; FR-04 applies as a protected operation. |
+| Supporting Actors | None specified. |
+| Trigger | The Event Organizer selects an event and requests an edit or cancellation. |
+| Preconditions | The actor is authenticated, has the Event Organizer role, and the selected event exists and belongs to that organizer. |
+| Postconditions | On edit, valid changes are saved. On cancellation, the event is marked cancelled and cancellation is confirmed. |
+| Business Rules / Constraints | Organizers may modify only their own events. The system validates requested changes. A cancelled event cannot accept new applications. |
+| Related Functional Requirement IDs | FR-06; FR-04 applies to this protected operation. |
+| Related Use Cases / Dependencies | Depends on Increment 1 authentication and RBAC. The event must already exist, ordinarily through Create Events or prior event data. |
 
-### UC-07 — Browse Events
+**Main Success Scenario**
+
+1. The Event Organizer selects an event they own.
+2. The system verifies event ownership.
+3. The organizer chooses to edit or cancel the event.
+4. For an edit, the organizer submits changes and the system validates them. For cancellation, the organizer confirms the cancellation request.
+5. The system saves valid changes or marks the event cancelled.
+6. The system confirms the update or cancellation.
+
+**Alternative Flows**
+
+- At step 3, the organizer chooses either supported action; the system follows the corresponding branch at step 4.
+
+**Exception Flows**
+
+- At step 2, the event does not exist or is not owned by the organizer. The system does not permit the modification; the exact response is unspecified.
+- At step 4, submitted changes are invalid. The system does not save those changes; the exact validation response is unspecified.
+- If the actor is unauthenticated or lacks the Event Organizer role, access is denied under FR-04.
+- If saving fails, the system does not report success. Recovery behavior is unspecified.
+
+### UC04 - Event Exploration
+
+#### Browse Events
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-07 |
+| Use Case ID | UC04 |
 | Use Case Name | Browse Events |
+| Brief Description / Goal | Let Volunteers discover events that are open for applications and have available volunteer capacity. |
 | Primary Actor | Volunteer |
-| Secondary Actors | None specified |
-| Description | Displays events that are open for applications and have remaining volunteer capacity. |
-| Preconditions | The actor is a Volunteer. Authentication requirements for browsing are unspecified. |
-| Postconditions | A list of available events is displayed. |
-| Main Success Scenario | 1. **Volunteer:** Requests to browse events, optionally providing criteria. <br>2. **System:** Retrieves events open for applications with available capacity. <br>3. **System:** Displays the available events. |
-| Alternative Flows | **At step 1:** The volunteer may supply optional browsing criteria. |
-| Exception Flows | Behavior if no events match or event data cannot be retrieved is unspecified. |
-| Related Functional Requirements | FR-07 |
+| Supporting Actors | None specified. |
+| Trigger | The Volunteer requests the available event list. |
+| Preconditions | The primary actor is a Volunteer. FR-07 does not specify whether browsing requires an authenticated session. |
+| Postconditions | A list of available events is displayed; cancelled and fully staffed events are excluded. |
+| Business Rules / Constraints | Results are open for applications and have available capacity. Optional browsing criteria may be supplied. |
+| Related Functional Requirement IDs | FR-07. FR-04 applies if browsing is protected. |
+| Related Use Cases / Dependencies | Events must exist, ordinarily through Create Events or prior event data. No preceding Search Events or View Event Details action is required. |
 
-### UC-08 — Search Events
+**Main Success Scenario**
+
+1. The Volunteer requests to browse events and may provide browsing criteria.
+2. The system retrieves events open for applications with available capacity.
+3. The system displays the available events.
+
+**Alternative Flows**
+
+- At step 1, the Volunteer omits optional criteria; the system lists all events meeting the availability rules.
+- At step 3, no events meet the availability rules; the result list is empty. Additional empty-state wording is unspecified.
+
+**Exception Flows**
+
+- If the event list cannot be retrieved, the system cannot display the requested results. The exact error response is unspecified.
+- If browsing is protected and the request is unauthenticated or the user lacks the Volunteer role, access is denied under FR-04.
+
+#### Search Events
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-08 |
+| Use Case ID | UC04 |
 | Use Case Name | Search Events |
+| Brief Description / Goal | Let Volunteers find matching events with search text and optional date or location filters. |
 | Primary Actor | Volunteer |
-| Secondary Actors | None specified |
-| Description | Searches events using text and optional date or location filters. The diagram models this use case as an extension of Browse Events. |
-| Preconditions | The actor is a Volunteer. Authentication requirements for searching are unspecified. |
+| Supporting Actors | None specified. |
+| Trigger | The Volunteer submits search text, optionally with a date or location filter. |
+| Preconditions | The primary actor is a Volunteer. FR-08 does not specify whether searching requires an authenticated session. |
 | Postconditions | Matching events are displayed, excluding cancelled and fully staffed events. |
-| Main Success Scenario | 1. **Volunteer:** Enters search text and optionally date or location filters. <br>2. **System:** Searches event titles, descriptions, dates, and locations using the criteria. <br>3. **System:** Excludes cancelled and fully staffed events. <br>4. **System:** Displays matching events. |
-| Alternative Flows | **At step 1:** Date and location filters may be omitted. |
-| Exception Flows | Behavior if no events match is unspecified. |
-| Related Functional Requirements | FR-08; extends FR-07. |
+| Business Rules / Constraints | Search covers event titles, descriptions, dates, and locations according to the entered criteria. Cancelled and fully staffed events are excluded. |
+| Related Functional Requirement IDs | FR-08. FR-04 applies if searching is protected. |
+| Related Use Cases / Dependencies | Events must exist. FR-08 does not require a preceding Browse Events action. |
 
-### UC-09 — View Event Details
+**Main Success Scenario**
+
+1. The Volunteer enters search text and may add a date or location filter.
+2. The system searches event titles, descriptions, dates, and locations using the supplied criteria.
+3. The system excludes cancelled and fully staffed events.
+4. The system displays matching events.
+
+**Alternative Flows**
+
+- At step 1, the Volunteer omits either or both optional filters; the system searches using the criteria provided.
+- At step 4, no events match; the result list is empty. Additional empty-state wording is unspecified.
+
+**Exception Flows**
+
+- If the search cannot be completed, the system cannot display matching results. The exact error response is unspecified.
+- If searching is protected and the request is unauthenticated or the user lacks the Volunteer role, access is denied under FR-04.
+
+#### View Event Details
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-09 |
+| Use Case ID | UC04 |
 | Use Case Name | View Event Details |
+| Brief Description / Goal | Show a Volunteer the specified details for a selected event. |
 | Primary Actor | Volunteer |
-| Secondary Actors | None specified |
-| Description | Displays details for a selected event. The diagram models this use case as an extension of Browse Events. |
-| Preconditions | The actor is a Volunteer and has an event ID. Authentication requirements are unspecified. |
-| Postconditions | The event title, description, date, location, required capacity, and status are displayed. |
-| Main Success Scenario | 1. **Volunteer:** Selects an event by ID. <br>2. **System:** Retrieves the event. <br>3. **System:** Displays its details. |
-| Alternative Flows | None specified. |
-| Exception Flows | **At step 2:** If the event ID is invalid, details are not returned. Exact response unspecified. |
-| Related Functional Requirements | FR-09; extends FR-07. |
+| Supporting Actors | None specified. |
+| Trigger | The Volunteer requests event details using an event ID. |
+| Preconditions | The primary actor is a Volunteer and supplies an event ID. FR-09 does not specify whether viewing details requires an authenticated session. |
+| Postconditions | For a valid event ID, the event details are displayed. |
+| Business Rules / Constraints | Display the event title, description, date, location, required volunteer capacity, and event status. Only valid event IDs return details. |
+| Related Functional Requirement IDs | FR-09. FR-04 applies if viewing details is protected. |
+| Related Use Cases / Dependencies | The event must exist. The requirements do not require it to have been selected through Browse Events or Search Events. |
 
-### UC-10 — Apply for Events
+**Main Success Scenario**
+
+1. The Volunteer selects an event and requests its details using the event ID.
+2. The system retrieves the event associated with that ID.
+3. The system displays its title, description, date, location, required volunteer capacity, and status.
+
+**Alternative Flows**
+
+- The Volunteer may request an event ID obtained outside a preceding browse or search interaction; the same validation and display steps apply.
+
+**Exception Flows**
+
+- At step 2, the event ID is invalid or does not identify an event. The system returns no details; the exact response is unspecified.
+- If viewing details is protected and the request is unauthenticated or the user lacks the Volunteer role, access is denied under FR-04.
+
+#### Apply for Events
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-10 |
+| Use Case ID | UC04 |
 | Use Case Name | Apply for Events |
+| Brief Description / Goal | Allow an authenticated Volunteer to apply for an eligible event. |
 | Primary Actor | Volunteer |
-| Secondary Actors | None specified |
-| Description | Allows a Volunteer to apply for an event that is not cancelled or full, provided they have not already applied. |
-| Preconditions | The actor is authenticated and has the Volunteer role. The event exists and is open to applications. |
-| Postconditions | An application is saved with Pending status and confirmation is provided. |
-| Main Success Scenario | 1. **Volunteer:** Selects an event and submits an application. <br>2. **System:** Checks that the event is not cancelled or full and that the volunteer has not already applied. <br>3. **System:** Saves the application with Pending status. <br>4. **System:** Confirms the application. |
-| Alternative Flows | None specified. |
-| Exception Flows | **At step 2:** If the event is cancelled or full, or the volunteer already applied, the application is not saved. Exact response unspecified. |
-| Related Functional Requirements | FR-10; FR-04 applies as a protected operation. |
+| Supporting Actors | None specified. |
+| Trigger | The Volunteer submits an application for an event. |
+| Preconditions | The Volunteer has an account, is authenticated, and has the Volunteer role. The event exists and is open for applications. |
+| Postconditions | On success, one application is saved for the Volunteer and event with Pending status, and confirmation is provided. |
+| Business Rules / Constraints | Only Volunteers may apply. Cancelled or full events are ineligible. Duplicate applications are not allowed. Availability and duplicate checks must pass before saving. |
+| Related Functional Requirement IDs | FR-10; FR-02 requires authentication for protected features, and FR-04 applies to role authorization. |
+| Related Use Cases / Dependencies | Depends on Increment 1 authentication and Volunteer role assignment. The event must already exist; discovery through browsing, searching, or details is not a required preceding action. |
 
-### UC-11 — View Event Applications
+**Main Success Scenario**
+
+1. The authenticated Volunteer selects an event and submits an application.
+2. The system verifies the actor has the Volunteer role.
+3. The system checks that the event is not cancelled and has available capacity.
+4. The system checks that the Volunteer has not already applied to the event.
+5. The system saves the application with Pending status.
+6. The system confirms the application.
+
+**Alternative Flows**
+
+- At step 1, the Volunteer may begin from an event found through browsing, search, or event details; the same validation and save steps apply.
+
+**Exception Flows**
+
+- At step 2, the user is unauthenticated or does not have the Volunteer role. The system denies the application and saves nothing.
+- At step 3, the event is cancelled, full, or otherwise unavailable. The system denies the application and saves nothing.
+- At step 4, an application for this Volunteer and event already exists. The system prevents a duplicate and saves nothing new.
+- If the event ID is invalid or the application cannot be saved, no successful confirmation is produced. The precise error behavior is unspecified.
+
+### UC05 — View Event Applications
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-11 |
+| Use Case ID | UC05 |
 | Use Case Name | View Event Applications |
 | Primary Actor | Event Organizer |
 | Secondary Actors | None specified |
@@ -210,11 +323,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If the event does not belong to the organizer, access is denied. Exact response unspecified. |
 | Related Functional Requirements | FR-11; FR-04 applies as a protected operation. |
 
-### UC-12 — Approve or Reject Applications
+### UC05 — Approve or Reject Applications
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-12 |
+| Use Case ID | UC05 |
 | Use Case Name | Approve or Reject Applications |
 | Primary Actor | Event Organizer |
 | Secondary Actors | Email Service |
@@ -228,11 +341,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 
 **Email Service clarification:** The diagram and external interfaces text associate the Email Service with application decisions and status messages. FR-12 does not specify whether a message must be sent, its content, or behavior if the service is unavailable.
 
-### UC-13 — View Application Status
+### UC05 — View Application Status
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-13 |
+| Use Case ID | UC05 |
 | Use Case Name | View Application Status |
 | Primary Actor | Volunteer |
 | Secondary Actors | None specified |
@@ -244,11 +357,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | Behavior if the volunteer has no applications or the data is unavailable is unspecified. |
 | Related Functional Requirements | FR-13; FR-04 applies as a protected operation. |
 
-### UC-14 — Assign Tasks to Volunteers
+### UC06 — Assign Tasks to Volunteers
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-14 |
+| Use Case ID | UC06 |
 | Use Case Name | Assign Tasks to Volunteers |
 | Primary Actor | Event Organizer |
 | Secondary Actors | None specified |
@@ -260,11 +373,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If the volunteer is not approved for the event, the task is not assigned. Exact response unspecified. |
 | Related Functional Requirements | FR-14; FR-04 applies as a protected operation. |
 
-### UC-15 — View Assigned Tasks
+### UC06 — View Assigned Tasks
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-15 |
+| Use Case ID | UC06 |
 | Use Case Name | View Assigned Tasks |
 | Primary Actor | Volunteer |
 | Secondary Actors | None specified |
@@ -276,11 +389,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | Behavior if the volunteer has no assigned tasks or the data is unavailable is unspecified. |
 | Related Functional Requirements | FR-15; FR-04 applies as a protected operation. |
 
-### UC-16 — Record Volunteer Attendance
+### UC06 — Record Volunteer Attendance
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-16 |
+| Use Case ID | UC06 |
 | Use Case Name | Record Volunteer Attendance |
 | Primary Actor | Event Organizer |
 | Secondary Actors | None specified |
@@ -292,11 +405,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If information is invalid or the organizer is not authorized for the event, the record is not saved. Exact response unspecified. |
 | Related Functional Requirements | FR-16; FR-04 applies as a protected operation. |
 
-### UC-17 — Calculate Volunteer Hours
+### UC06 — Calculate Volunteer Hours
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-17 |
+| Use Case ID | UC06 |
 | Use Case Name | Calculate Volunteer Hours |
 | Primary Actor | Event Organizer |
 | Secondary Actors | None specified |
@@ -308,11 +421,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** Negative hours are invalid and are not included. Exact response unspecified. |
 | Related Functional Requirements | FR-17; included by FR-16 in the diagram. |
 
-### UC-18 — View Attendance Records and Total Hours
+### UC06 — View Attendance Records and Total Hours
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-18 |
+| Use Case ID | UC06 |
 | Use Case Name | View Attendance Records and Total Hours |
 | Primary Actor | Volunteer |
 | Secondary Actors | None specified |
@@ -324,11 +437,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | Behavior if the volunteer has no records or the data is unavailable is unspecified. |
 | Related Functional Requirements | FR-18; FR-04 applies as a protected operation. |
 
-### UC-19 — View Event Participation Statistics
+### UC07 — View Event Participation Statistics
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-19 |
+| Use Case ID | UC07 |
 | Use Case Name | View Event Participation Statistics |
 | Primary Actor | Event Organizer |
 | Secondary Actors | None specified |
@@ -340,27 +453,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | **At step 2:** If the event is not owned by the organizer, its statistics are not made available. Exact response unspecified. |
 | Related Functional Requirements | FR-19; FR-04 applies as a protected operation. |
 
-### UC-20 — Manage User Accounts
+### UC07 — View Overall Platform Statistics
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-20 |
-| Use Case Name | Manage User Accounts |
-| Primary Actor | Administrator |
-| Secondary Actors | None specified |
-| Description | Allows an Administrator to update a selected user account or perform an account management action. |
-| Preconditions | The actor is authenticated and has the Administrator role. The selected account exists. |
-| Postconditions | The account is updated and confirmation is provided. |
-| Main Success Scenario | 1. **Administrator:** Selects a user by ID and supplies account information or a management action. <br>2. **System:** Verifies administrator authorization. <br>3. **System:** Updates the selected account. <br>4. **System:** Confirms the update. |
-| Alternative Flows | The requirements permit account information changes or a management action but do not define the specific actions. |
-| Exception Flows | **At step 2:** If the actor is not authorized, account management is denied. Exact response unspecified. |
-| Related Functional Requirements | FR-20; FR-04 applies as a protected operation. |
-
-### UC-21 — View Overall Platform Statistics
-
-| Field | Description |
-|---|---|
-| Use Case ID | UC-21 |
+| Use Case ID | UC07 |
 | Use Case Name | View Overall Platform Statistics |
 | Primary Actor | Administrator |
 | Secondary Actors | None specified |
@@ -372,11 +469,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | Behavior if platform data is unavailable or a filter is invalid is unspecified. |
 | Related Functional Requirements | FR-21; FR-04 applies as a protected operation. |
 
-### UC-22 — Perform Automated Daily Backup
+### OPS-01 — Perform Automated Daily Backup
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-22 |
+| Use Case ID | OPS-01 |
 | Use Case Name | Perform Automated Daily Backup |
 | Primary Actor | Not specified; the diagram shows no initiating human actor. |
 | Secondary Actors | Cloud Backup Storage |
@@ -388,11 +485,11 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 | Exception Flows | Retry, alerting, or recovery behavior if backup or storage fails is unspecified. |
 | Related Functional Requirements | None. Related non-functional requirement: NFR-02. The external interfaces section also cites NFR-06 and NFR-07 for backup behavior, but these IDs refer to scalability and capacity requirements in the SRS. |
 
-### UC-23 — Recover Service and Restore Data
+### OPS-02 — Recover Service and Restore Data
 
 | Field | Description |
 |---|---|
-| Use Case ID | UC-23 |
+| Use Case ID | OPS-02 |
 | Use Case Name | Recover Service and Restore Data |
 | Primary Actor | Not specified; the diagram shows no initiating human actor. |
 | Secondary Actors | Cloud Backup Storage |
@@ -408,36 +505,35 @@ These descriptions document the principal interactions shown in `uml/use_case_di
 
 | Use Case ID | Use Case Name | Related Functional Requirement IDs |
 |---|---|---|
-| UC-01 | Create a User Account | FR-01 |
-| UC-02 | User Login and Logout | FR-02 |
-| UC-03 | User Roles Management | FR-03 |
-| UC-04 | Role-Based Access Control | FR-04 |
-| UC-05 | Create Events | FR-05; FR-04 applies |
-| UC-06 | Edit and Cancel Events | FR-06; FR-04 applies |
-| UC-07 | Browse Events | FR-07 |
-| UC-08 | Search Events | FR-08; extends FR-07 |
-| UC-09 | View Event Details | FR-09; extends FR-07 |
-| UC-10 | Apply for Events | FR-10; FR-04 applies |
-| UC-11 | View Event Applications | FR-11; FR-04 applies |
-| UC-12 | Approve or Reject Applications | FR-12; FR-04 applies |
-| UC-13 | View Application Status | FR-13; FR-04 applies |
-| UC-14 | Assign Tasks to Volunteers | FR-14; FR-04 applies |
-| UC-15 | View Assigned Tasks | FR-15; FR-04 applies |
-| UC-16 | Record Volunteer Attendance | FR-16; FR-04 applies |
-| UC-17 | Calculate Volunteer Hours | FR-17; included by FR-16 in the diagram |
-| UC-18 | View Attendance Records and Total Hours | FR-18; FR-04 applies |
-| UC-19 | View Event Participation Statistics | FR-19; FR-04 applies |
-| UC-20 | Manage User Accounts | FR-20; FR-04 applies |
-| UC-21 | View Overall Platform Statistics | FR-21; FR-04 applies |
-| UC-22 | Perform Automated Daily Backup | None specified; related NFR-02 |
-| UC-23 | Recover Service and Restore Data | None specified; related NFR-03 |
+| UC01 | Create a User Account | FR-01 |
+| UC01 | User Login and Logout | FR-02 |
+| UC02 | User Roles Management | FR-03 |
+| UC02 | Role-Based Access Control | FR-04 |
+| UC03 | Create Events | FR-05; FR-04 applies |
+| UC03 | Edit and Cancel Events | FR-06; FR-04 applies |
+| UC04 | Browse Events | FR-07 |
+| UC04 | Search Events | FR-08 |
+| UC04 | View Event Details | FR-09 |
+| UC04 | Apply for Events | FR-10; FR-04 applies |
+| UC05 | View Event Applications | FR-11; FR-04 applies |
+| UC05 | Approve or Reject Applications | FR-12; FR-04 applies |
+| UC05 | View Application Status | FR-13; FR-04 applies |
+| UC06 | Assign Tasks to Volunteers | FR-14; FR-04 applies |
+| UC06 | View Assigned Tasks | FR-15; FR-04 applies |
+| UC06 | Record Volunteer Attendance | FR-16; FR-04 applies |
+| UC06 | Calculate Volunteer Hours | FR-17; included by FR-16 in the diagram |
+| UC06 | View Attendance Records and Total Hours | FR-18; FR-04 applies |
+| UC07 | View Event Participation Statistics | FR-19; FR-04 applies |
+| UC02 | Manage User Accounts | FR-20; FR-04 applies |
+| UC07 | View Overall Platform Statistics | FR-21; FR-04 applies |
+| OPS-01 | Perform Automated Daily Backup | None specified; related NFR-02 |
+| OPS-02 | Recover Service and Restore Data | None specified; related NFR-03 |
 
 ## 5. Validation Findings and Missing Information
 
-- All 23 use cases documented above appear in `uml/use_case_diagram.puml`.
-- FR-01 through FR-21 referenced here exist in `docs/requirements.md`. UC-22 and UC-23 have no corresponding functional requirement; their related behavior is expressed as non-functional requirements.
-- Human actors match the diagram: User, Administrator, Event Organizer, and Volunteer. Email Service is associated with UC-01 and UC-12; Cloud Backup Storage with UC-22 and UC-23. The diagram does not identify a human initiator for backup or recovery.
-- FR-04 is stated to apply to every protected operation, while only representative include links are drawn. This document notes FR-04 for protected operations without adding diagram relationships.
-- Registration verification and application-decision email behavior are mentioned by the diagram/external interfaces but are not fully specified by FR-01 or FR-12. Verification rules, message conditions/content, and external-service failure behavior require clarification.
-- The external interfaces section cites NFR-06 and NFR-07 for backup/retention, but those numbers identify scalability and capacity requirements in the SRS. NFR-02 describes backups and NFR-03 describes recovery.
-- Several validation and ownership constraints do not define exact error messages, retry behavior, or empty-result behavior. These descriptions identify those gaps without prescribing unsupported responses.
+- Functional Use Case IDs follow `docs/incremental_development_plan.md`: UC01/UC02 are Increment 1; UC03/UC04 cover Increment 2; UC05/UC06 cover Increment 3; and UC07 covers Increment 4.
+- The six Increment 2 descriptions are grouped under UC03 (Event Management) and UC04 (Event Exploration), with FR-05 through FR-10 traced individually in the table above.
+- The Increment 2 actors match `uml/use case diagrams/UCD Increment 2.puml`: Event Organizer for UC03 actions and Volunteer for UC04 actions. Increment 1 role and authentication policies are dependencies for protected actions.
+- FR-04 applies to protected operations. Browsing, searching, and viewing event details do not explicitly state whether login is required; this document leaves that behavior open.
+- The requirements do not specify exact validation messages, empty-result messages, or persistence-failure recovery behavior. These gaps are recorded without adding behavior.
+- FR-11 through FR-18 and FR-19/FR-21 remain within their later-increment groups. Backup and recovery map to NFR-02 and NFR-03 and are labeled OPS-01/OPS-02 rather than treated as roadmap functional use cases.

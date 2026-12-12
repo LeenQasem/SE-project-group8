@@ -1,0 +1,27 @@
+@startuml
+title Increment 2 - Search Events (FR-08) - Low-Level Sequence
+autonumber
+actor Volunteer
+participant ":EventExplorationController" as Controller
+participant ":Event" as Event
+database "MySQL persistence" as DB
+
+Volunteer -> Controller : searchEvents(query, date?, location?)
+activate Controller
+Controller -> Controller : Process search text
+Controller -> DB : Search title, description, date, location
+activate DB
+DB --> Controller : Candidate events
+deactivate DB
+loop For each candidate event
+    Controller -> Event : isOpenForApplications()
+    activate Event
+    Event --> Controller : true / false
+    Controller -> Event : hasAvailableCapacity()
+    Event --> Controller : true / false
+    deactivate Event
+    Controller -> Controller : Keep only Open events with available capacity
+end
+Controller --> Volunteer : List<Event> (matching eligible results)
+deactivate Controller
+@enduml

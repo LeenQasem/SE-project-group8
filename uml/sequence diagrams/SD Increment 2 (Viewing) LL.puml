@@ -1,0 +1,20 @@
+@startuml
+title Increment 2 - View Event Details (FR-09) - Low-Level Sequence
+autonumber
+actor Volunteer
+participant ":EventExplorationController" as Controller
+database "MySQL persistence" as DB
+
+Volunteer -> Controller : viewEventDetails(eventId)
+activate Controller
+Controller -> DB : SELECT event WHERE eventId
+activate DB
+DB --> Controller : Event(title, description, date, location, capacity, status) / not found
+deactivate DB
+alt Event ID identifies an existing Event
+    Controller --> Volunteer : Event details
+else Invalid or unknown eventId
+    Controller --> Volunteer : Event not found
+end
+deactivate Controller
+@enduml

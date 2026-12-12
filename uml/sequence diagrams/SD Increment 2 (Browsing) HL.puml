@@ -1,0 +1,16 @@
+@startuml
+title Increment 2 - Browse Events (FR-07) - High-Level Sequence
+autonumber
+actor Volunteer
+participant "Event & Volunteer Management System" as System
+
+Volunteer -> System : Request available events (optional criteria)
+activate System
+System -> System : Find open events with available capacity
+alt Matching events exist
+    System --> Volunteer : Available event list
+else No matching events
+    System --> Volunteer : Empty event list
+end
+deactivate System
+@enduml

@@ -1,0 +1,123 @@
+@startuml Increment2ERD
+title Event & Volunteer Management System - Increment 2 ERD
+
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #496579
+skinparam ArrowThickness 1.2
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
+skinparam entity {
+  BackgroundColor #F5F8FC
+  BorderColor #36536F
+  FontColor #172B3A
+  FontSize 13
+}
+
+entity "Role" as ROLE {
+  * role_id : BIGINT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  role_name : VARCHAR(30) <<NOT NULL, UNIQUE>>
+  {CHECK role_name IN ('Administrator', 'Event Organizer', 'Volunteer')}
+}
+
+entity "User" as USER {
+  * user_id : BIGINT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  full_name : VARCHAR(150) <<NOT NULL>>
+  email : VARCHAR(254) <<NOT NULL, UNIQUE>>
+  password_hash : VARCHAR(255) <<NOT NULL>>
+  role_id : BIGINT UNSIGNED <<FK, NOT NULL>>
+  created_at : DATETIME <<NOT NULL, DEFAULT CURRENT_TIMESTAMP>>
+  updated_at : DATETIME <<NOT NULL, DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP>>
+  {CHECK CHAR_LENGTH(TRIM(full_name)) > 0}
+  {CHECK CHAR_LENGTH(TRIM(email)) > 0}
+  {CHECK CHAR_LENGTH(password_hash) > 0}
+}
+
+entity "UserSession" as USER_SESSION {
+  * session_id : BIGINT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  user_id : BIGINT UNSIGNED <<FK, NOT NULL>>
+  token_hash : CHAR(64) CHARACTER SET ascii COLLATE ascii_bin <<NOT NULL, UNIQUE>>
+  created_at : DATETIME <<NOT NULL, DEFAULT CURRENT_TIMESTAMP>>
+  expires_at : DATETIME <<NOT NULL>>
+  revoked_at : DATETIME <<NULL, DEFAULT NULL>>
+  {CHECK expires_at > created_at}
+  {CHECK revoked_at IS NULL OR revoked_at >= created_at}
+}
+
+entity "Event" as EVENT {
+  * event_id : BIGINT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  title : VARCHAR(150) <<NOT NULL>>
+  description : TEXT <<NOT NULL>>
+  event_date : DATE <<NOT NULL>>
+  location : VARCHAR(255) <<NOT NULL>>
+  required_capacity : INT UNSIGNED <<NOT NULL>>
+  status : VARCHAR(20) <<NOT NULL, DEFAULT 'Open'>>
+  organizer_user_id : BIGINT UNSIGNED <<FK, NOT NULL>>
+  {CHECK required_capacity > 0}
+  {CHECK status IN ('Open', 'Cancelled')}
+}
+
+entity "EventApplication" as EVENT_APPLICATION {
+  * application_id : BIGINT UNSIGNED <<PK, AUTO_INCREMENT>>
+  --
+  volunteer_user_id : BIGINT UNSIGNED <<FK, NOT NULL>>
+  event_id : BIGINT UNSIGNED <<FK, NOT NULL>>
+  status : VARCHAR(20) <<NOT NULL, DEFAULT 'Pending'>>
+  submitted_at : DATETIME <<NOT NULL, DEFAULT CURRENT_TIMESTAMP>>
+  {UNIQUE (volunteer_user_id, event_id)}
+  {CHECK status = 'Pending'}
+}
+
+ROLE ||--o{ USER : assigned to
+USER ||--o{ USER_SESSION : has
+USER ||--o{ EVENT : Organizer owns
+USER ||--o{ EVENT_APPLICATION : Volunteer submits
+EVENT ||--o{ EVENT_APPLICATION : receives
+
+note right of EVENT
+  The requirements specify a date but no event time;
+  event_date is DATE. No time-zone field is inferred.
+  'Open' is the initial application-eligible status;
+  cancellation changes the status to 'Cancelled'.
+  Event string lengths and BIGINT identifiers are
+  MySQL-compatible design choices, not FR-specified values.
+end note
+
+note bottom of EVENT_APPLICATION
+  Pending is the only application status in Increment 2.
+  UNIQUE(volunteer_user_id, event_id) prevents duplicates.
+  Pending-application capacity counting is unspecified.
+  Capacity availability and cancelled-event checks need
+  application-level/transactional validation; these are
+  not guaranteed by the foreign keys or ERD relationships.
+end note
+
+note top of USER
+  organizer_user_id and volunteer_user_id reference User.
+  The required Organizer/Volunteer role is enforced by the
+  existing role-based authorization model; an FK alone
+  cannot guarantee the referenced user's role.
+end note
+
+note bottom of USER_SESSION
+  Preserve the Increment 1 session security fields.
+  token_hash stores a digest, never the bearer token.
+  Existing FK actions: User.role_id updates cascade and
+  role deletion is restricted; UserSession.user_id updates
+  and deletes cascade.
+end note
+
+legend bottom
+  Cumulative persistence model through Increment 2: Role, User, UserSession, Event, EventApplication.
+  <<PK>> primary key; <<FK>> foreign key; UNIQUE and CHECK constraints are shown in entity attributes.
+  NOT NULL is explicit except where an attribute is marked NULL.
+endlegend
+
+@enduml

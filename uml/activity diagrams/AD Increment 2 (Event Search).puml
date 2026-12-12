@@ -1,0 +1,34 @@
+@startuml activity_increment_2_search_events
+title Activity Diagram — Increment 2: Search Events (UC04 / FR-08)
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF5FB
+  BorderColor #36536F
+  DiamondBackgroundColor #FFF3D6
+  DiamondBorderColor #A87516
+}
+
+|Volunteer|
+start
+:Initiate event search;
+repeat
+  :Enter one or more search criteria:
+  title, description, date, and/or location;
+  |System|
+  :Search titles, descriptions,
+  dates, and locations;
+  if (Search completed?) then (Yes)
+    :Exclude cancelled and full events;
+    if (Matching events found?) then (Yes)
+      :Display matching results;
+    else (No)
+      :Display no-results message;
+    endif
+  else (No)
+    :Display search error message;
+  endif
+  |Volunteer|
+repeat while (Modify criteria and search again?) is (Yes)
+->No;
+stop
+@enduml

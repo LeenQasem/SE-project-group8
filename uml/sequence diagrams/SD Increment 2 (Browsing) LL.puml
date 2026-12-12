@@ -1,0 +1,26 @@
+@startuml
+title Increment 2 - Browse Events (FR-07) - Low-Level Sequence
+autonumber
+actor Volunteer
+participant ":EventExplorationController" as Controller
+participant ":Event" as Event
+database "MySQL persistence" as DB
+
+Volunteer -> Controller : browseEvents(criteria?)
+activate Controller
+Controller -> DB : SELECT events matching optional criteria
+activate DB
+DB --> Controller : Candidate events
+deactivate DB
+loop For each candidate event
+    Controller -> Event : isOpenForApplications()
+    activate Event
+    Event --> Controller : true / false
+    Controller -> Event : hasAvailableCapacity()
+    Event --> Controller : true / false
+    deactivate Event
+    Controller -> Controller : Keep only Open events with available capacity
+end
+Controller --> Volunteer : List<Event> (eligible matches)
+deactivate Controller
+@enduml

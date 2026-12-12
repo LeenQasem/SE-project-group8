@@ -1,0 +1,31 @@
+@startuml activity_increment_2_browse_events
+title Activity Diagram — Increment 2: Browse Events (UC04 / FR-07)
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF5FB
+  BorderColor #36536F
+  DiamondBackgroundColor #FFF3D6
+  DiamondBorderColor #A87516
+}
+
+|Volunteer|
+start
+:Request to browse events;
+:Optionally provide browsing criteria;
+|System|
+:Retrieve events matching optional criteria;
+if (Retrieval successful?) then (Yes)
+  :Keep matching Open events with
+  available capacity; exclude cancelled events;
+  if (Available events found?) then (Yes)
+    :Display available events;
+    |Volunteer|
+    :Browse displayed events;
+  else (No)
+    :Display empty-state message;
+  endif
+else (No)
+  :Display event retrieval error;
+endif
+stop
+@enduml

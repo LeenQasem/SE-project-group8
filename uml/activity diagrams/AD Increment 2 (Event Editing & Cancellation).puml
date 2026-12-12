@@ -1,0 +1,68 @@
+@startuml activity_increment_2_edit_cancel_event
+title Activity Diagram — Increment 2: Edit and Cancel Events (UC03 / FR-06)
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #EEF5FB
+  BorderColor #36536F
+  DiamondBackgroundColor #FFF3D6
+  DiamondBorderColor #A87516
+}
+
+|Event Organizer|
+start
+:Select an event and request a change;
+|System|
+:Check authenticated role;
+if (Event Organizer authorized?) then (Authorized)
+  :Check whether selected event exists;
+  if (Event exists?) then (Yes)
+    :Check whether event belongs
+    to this organizer;
+    if (Owned by this organizer?) then (Yes)
+    |Event Organizer|
+    if (Edit event?) then (Edit)
+      |System|
+      :Display existing event information;
+      |Event Organizer|
+      :Modify and submit event information;
+      |System|
+      :Validate updated information;
+      while (Updated information invalid or capacity is not a positive whole number?) is (Yes)
+        :Display validation errors;
+        |Event Organizer|
+        :Correct and resubmit changes;
+        |System|
+        :Validate updated information;
+      endwhile (No)
+      :Save event changes;
+      if (Save successful?) then (Yes)
+        :Confirm event update;
+      else (No)
+        :Display event update save error;
+      endif
+    else (Cancel)
+      |Event Organizer|
+      :Confirm cancellation;
+      |System|
+      :Update event status to Cancelled;
+      if (Cancellation saved?) then (Yes)
+        :Confirm cancellation;
+      else (No)
+        :Display cancellation save error;
+      endif
+      note right
+        A cancelled event cannot
+        accept new applications.
+      end note
+    endif
+    else (No)
+      :Display ownership error;
+    endif
+  else (No)
+    :Display event not found error;
+  endif
+else (Not authorized)
+  :Display authorization error;
+endif
+stop
+@enduml
