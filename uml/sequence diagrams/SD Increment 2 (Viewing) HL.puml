@@ -1,0 +1,16 @@
+@startuml
+title Increment 2 - View Event Details (FR-09) - High-Level Sequence
+autonumber
+actor Volunteer
+participant "Event & Volunteer Management System" as System
+
+Volunteer -> System : Request details for eventId
+activate System
+System -> System : Retrieve selected event
+alt Event ID is valid and event exists
+    System --> Volunteer : Title, description, date, location, required capacity, status
+else Event does not exist
+    System --> Volunteer : Event not found
+end
+deactivate System
+@enduml

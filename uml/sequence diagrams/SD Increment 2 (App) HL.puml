@@ -1,0 +1,21 @@
+@startuml
+title Increment 2 - Apply for Event (FR-10) - High-Level Sequence
+autonumber
+actor Volunteer
+participant "Event & Volunteer Management System" as System
+
+Volunteer -> System : Select event and request to apply
+activate System
+alt Actor is authenticated and is a Volunteer
+    System -> System : Verify event exists, is not cancelled, and has capacity
+    alt Event is available and no duplicate application exists
+        System -> System : Record application with Pending status
+        System --> Volunteer : Application submitted (Pending)
+    else Event unavailable or already applied
+        System --> Volunteer : Application rejected with reason
+    end
+else Actor is unauthenticated or role is not Volunteer
+    System --> Volunteer : Access denied
+end
+deactivate System
+@enduml

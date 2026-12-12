@@ -28,8 +28,8 @@ Name: Layan Abu Salah            StudentId: 20241108
 ---
 
 ## 10.4 Repository Structure
-* `/docs` - Requirements, system architecture, incremental development plan, traceability matrix, testing notes, and AI development log.
-* `/uml` - Editable PlantUML (`.puml`) sources and rendered diagram PNGs under `uml/rendered/`.
+* `/docs` - Requirements, system architecture, incremental development plan, traceability matrix, AI development log, and [Use Case Descriptions](docs/use_case_descriptions.md), including the v0.2.0-design scope.
+* `/uml` - Editable PlantUML (`.puml`) sources and rendered PNGs in the relevant diagram folders; use case diagrams are under `/uml/use case diagrams/`, with renders in its `rendered/` subfolder. The overall and Increment 2 use case diagrams document the planned design through `v0.2.0-design`; they do not claim those features are implemented.
 * `/prompts` - Mandatory task prompt records for AI-assisted increments.
 * `/src/frontend` - Increment 1 static HTML/CSS/JavaScript authentication and administrator user-management interface.
 * `/src/backend` - Python services and WSGI JSON API for registration, login/logout, and administrator user management.
